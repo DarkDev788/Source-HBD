@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎉💖</title>
+
+  <!-- Menggunakan Google Fonts untuk tampilan yang cantik dan feminin -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- CDN Tailwind CSS (versi yang bisa langsung digunakan tanpa build process) -->
+  <script src=" https://cdn.tailwindcss.com "></script>
+
+  <!-- Menambahkan Tailwind CSS plugin untuk animasi tambahan -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // Warna pink untuk tema
+            'pink-light': '#FFE5F5',
+            'pink-medium': '#FFC0CB',
+            'pink-hot': '#FF69B4',
+            'pink-deep': '#FF1493',
+          },
+          fontFamily: {
+            dancing: ['Dancing Script', 'cursive'],
+          },
+          animation: {
+            float: 'float 3s ease-in-out infinite',
+            bounce: 'bounce 2s infinite',
+            fadeIn: 'fadeIn 1s ease-in',
+            moveAround: 'moveAround 4s linear infinite',
+            confetti: 'confetti 3s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-20px)' },
+            },
+            fadeIn: {
+              from: { opacity: 0, transform: 'translateY(20px)' },
+              to: { opacity: 1, transform: 'translateY(0)' },
+            },
+            moveAround: {
+              '0%': { transform: 'translate(0, 0)' },
+              '25%': { transform: 'translate(100px, 50px)' },
+              '50%': { transform: 'translate(-50px, 100px)' },
+              '75%': { transform: 'translate(-100px, -50px)' },
+              '100%': { transform: 'translate(0, 0)' },
+            },
+            confetti: {
+              '0%': { transform: 'translateY(-100vh) rotate(0deg)' },
+              '100%': { transform: 'translateY(100vh) rotate(360deg)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- CSS tambahan untuk gaya khusus -->
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #FFE5F5 0%, #FFC0CB 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .dancing-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    .btn-surprise {
+      background: linear-gradient(to right, #FF69B4, #FFC0CB);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 9999px;
+      font-weight: bold;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 10px rgba(255, 105, 180, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .btn-surprise:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 15px rgba(255, 105, 180, 0.6);
+    }
+
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .glow {
+      text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+    }
+
+    .cake-emoji {
+      font-size: 2rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    .cake-emoji:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+
+<body class="flex flex-col items-center justify-center text-center p-6 space-y-6">
+  <!-- Teks Selamat Ulang Tahun -->
+  <h1 class="text-4xl dancing-script glow">Happy Birthday! 🎉💖</h1>
+
+  <!-- Tombol Surprise -->
+  <button id="surpriseBtn" class="btn-surprise">Click for a Surprise!</button>
+
+  <!-- Pesan Tersembunyi (akan muncul saat tombol diklik) -->
+  <div id="surpriseText" class="hidden text-pink-800 text-lg max-w-md mx-auto">
+    "Semoga hari ini dan tahun-tahun mendatang dipenuhi tawa, kebahagiaan, dan keberhasilan di setiap langkahmu 💖✨"
+  </div>
+
+  <!-- Emoji Kue yang Bergerak -->
+  <div id="cakeEmoji" class="cake-emoji absolute hidden">🍰</div>
+
+  <!-- Canvas untuk efek confetti -->
+  <canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000;"></canvas>
+
+  <!-- Script untuk efek dan interaksi -->
+  <script>
+    // Tombol untuk menampilkan pesan surprise
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      const surpriseText = document.getElementById('surpriseText');
+      surpriseText.classList.toggle('hidden');
+    });
+
+    // Efek confetti sederhana menggunakan canvas
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createConfetti() {
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 5 + 5,
+        color: ['#FF69B4', '#FFC0CB', '#FFE5F5'][Math.floor(Math.random() * 3)],
+        speed: Math.random() * 2 + 1,
+        angle: Math.random() * 360,
+        rotationSpeed: Math.random() * 0.1 + 0.01,
+      };
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p, i) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+
+        p.y += p.speed;
+        p.angle += p.rotationSpeed;
+
+        if (p.y > canvas.height) {
+          confettiPieces[i] = createConfetti();
+        }
+      });
+    }
+
+    function animateConfetti() {
+      drawConfetti();
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // Tampilkan confetti saat tombol diklik
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      confettiPieces = Array.from({ length: 100 }, createConfetti);
+      animateConfetti();
+    });
+
+    // Game sederhana: klik kue yang muncul acak
+    const cake = document.getElementById('cakeEmoji');
+    function moveCakeRandomly() {
+      const x = Math.random() * (window.innerWidth - 50);
+      const y = Math.random() * (window.innerHeight - 50);
+      cake.style.left = `${x}px`;
+      cake.style.top = `${y}px`;
+      cake.classList.remove('hidden');
+    }
+
+    let score = 0;
+    cake.addEventListener('click', () => {
+      score++;
+      alert(`Kamu berhasil klik kue! Skor: ${score}`);
+      moveCakeRandomly();
+    });
+
+    // Mulai game setelah tombol diklik
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      moveCakeRandomly();
+    });
+  </script>
+</body>
+</html>
